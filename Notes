@@ -1,0 +1,184 @@
+1️⃣ How do cloud breaches usually happen?
+✅ “Most cloud breaches stem from identity misconfiguration, excessive permissions, exposed storage, or lack of monitoring. Since cloud is API-driven, identity misuse is often the root cause.”
+Then structure:
+	• Over-permissioned IAM
+	• Public storage exposure
+	• SSRF → metadata abuse
+	• Lack of logging
+⚠️ Follow-up Trap:
+“Why is identity the biggest risk?”
+🎯 Answer:
+Because whoever controls IAM controls APIs, and APIs control infrastructure.
+
+2️⃣ Explain privilege escalation in AWS.
+✅ “Privilege escalation in AWS usually happens through PassRole abuse, AssumeRole misconfiguration, or modifying compute resources that inherit stronger roles.”
+Mention:
+	• iam:PassRole
+	• sts:AssumeRole
+	• Lambda update
+⚠️ Trap:
+“How do you detect it?”
+🎯 Answer:
+Monitor CloudTrail for high-risk APIs like AttachRolePolicy, AssumeRole, PassRole.
+
+3️⃣ How do you enforce least privilege at scale?
+✅ Answer
+	“Through role-based access, permission boundaries, SCPs, and periodic access reviews.”
+Break into:
+	• Design
+	• Governance
+	• Monitoring
+⚠️ Trap:
+“Developers complain permissions are too restrictive?”
+🎯 Answer:
+Implement just-in-time elevation and approval workflow.
+
+4️⃣ What is IMDS and why is it dangerous?
+✅ Answer
+	“Instance Metadata Service provides temporary credentials to workloads. If exploited via SSRF, attackers can steal credentials.”
+Mention:
+	• 169.254.169.254
+	• IMDSv2 required
+⚠️ Trap:
+“Why is IMDSv2 safer?”
+🎯 Answer:
+It requires session tokens, preventing simple SSRF retrieval.
+
+5️⃣ How do you secure S3?
+✅ Answer
+Structure:
+	• Block public access
+	• IAM restrictions
+	• Encryption (KMS)
+	• Monitoring (Config rules)
+⚠️ Trap:
+“What if internal user misuses access?”
+🎯 Answer:
+Use least privilege + access logging + anomaly detection.
+
+6️⃣ How do you secure Kubernetes (EKS)?
+✅ Answer
+Layered:
+Cluster → RBAC
+Workload → Non-root containers
+Network → Network policies
+Supply chain → Image scanning
+⚠️ Trap:
+“What’s biggest K8s mistake?”
+🎯 Answer:
+Over-permissive RBAC or exposed API server.
+
+7️⃣ How do you manage secrets in cloud?
+✅ Answer
+	“Secrets should be centrally managed, encrypted, rotated, and accessed via IAM roles — never hardcoded.”
+Mention:
+	• Secrets Manager
+	• Rotation
+	• Access logging
+⚠️ Trap:
+“What if Secrets Manager is compromised?”
+🎯 Answer:
+IAM isolation + key separation + monitoring retrieval patterns.
+
+8️⃣ How do you design secure multi-account architecture?
+✅ Answer
+	• Separate prod, dev
+	• Central logging account
+	• SCP guardrails
+	• Isolated blast radius
+⚠️ Trap:
+“Why not single account?”
+🎯 Answer:
+Blast radius control and governance separation.
+
+9️⃣ How do you detect cloud compromise?
+✅ Answer
+	• Centralized logging
+	• Monitor high-risk APIs
+	• Network anomaly detection
+	• Alert on privilege changes
+⚠️ Trap:
+“What’s first action after detection?”
+🎯 Answer:
+Contain → Revoke credentials → Investigate CloudTrail.
+
+🔟 How do you secure CI/CD in cloud?
+✅ Answer
+	• Restrict pipeline roles
+	• Scan IaC
+	• Secrets isolation
+	• Artifact signing
+⚠️ Trap:
+“Biggest CI/CD risk?”
+🎯 Answer:
+Compromised pipeline injecting malicious code.
+
+11️⃣ What is CSPM?
+✅ Answer
+	“Continuous monitoring of cloud configurations against best practices.”
+Focus:
+	• Detect drift
+	• Prevent misconfig
+
+12️⃣ What is Zero Trust in cloud?
+✅ Answer
+	• Never trust internal network
+	• Verify identity always
+	• Micro-segmentation
+
+13️⃣ How do you secure serverless (Lambda)?
+✅ Answer
+	• Minimal role
+	• Monitor updates
+	• Validate inputs
+	• Restrict environment variables
+Trap:
+“Biggest risk?”
+Answer: Over-permissive execution role.
+
+14️⃣ How do you protect against lateral movement?
+✅ Answer
+	• Network segmentation
+	• Minimal IAM roles
+	• Separate workloads
+	• Monitor east-west traffic
+
+15️⃣ What are guardrails?
+✅ Answer
+	“Preventive controls like SCPs, Config rules, and IaC scanning to stop insecure deployments.”
+
+16️⃣ How do you protect cloud APIs?
+✅ Answer
+	• Strong IAM
+	• Rate limiting
+	• Monitoring unusual calls
+	• Conditional access
+
+17️⃣ How do you secure data in cloud?
+✅ Answer
+	• Encryption at rest
+	• TLS in transit
+	• Key management separation
+	• Access logging
+
+18️⃣ Explain shared responsibility model.
+✅ Answer
+Provider secures infrastructure.
+Customer secures workloads, data, configuration.
+Trap:
+“So is S3 breach AWS fault?”
+Answer: Usually customer misconfiguration.
+
+19️⃣ What is blast radius reduction?
+✅ Answer
+	“Limiting impact of compromise using isolation, least privilege, and segmentation.”
+
+20️⃣ Design secure cloud for e-commerce.
+✅ Answer Structure (Very Important)
+	“I design security across five layers: identity, network, data, compute, and monitoring.”
+Expand briefly:
+Identity → least privilege
+Network → private backend
+Data → encrypted storage
+Compute → hardened workloads
+Monitoring → centralized logs
