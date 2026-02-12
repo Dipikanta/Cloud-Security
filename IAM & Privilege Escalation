@@ -1,0 +1,112 @@
+🧠 Mental Model
+Everything in AWS = API call.
+So whoever controls IAM permissions → controls cloud.
+So cloud security = control plane security.
+Remember this sentence:
+	“In cloud, identity is the new perimeter.”
+
+🔥 Part 1 — How Privilege Escalation Happens
+Think in 3 paths.
+
+🔹 Path 1: iam:PassRole Abuse
+Scenario:
+Developer has:
+	• iam:PassRole
+	• ec2:RunInstances
+What happens?
+They:
+	• Launch EC2
+	• Attach high privilege role
+	• SSH into instance
+	• Query metadata service
+	• Get temporary credentials
+Boom → privilege escalation.
+Why it happens?
+Because PassRole not restricted properly.
+
+🔹 Path 2: AssumeRole Abuse
+If trust policy allows broad access:
+Example mistake:
+Principal: *
+Or cross-account overly permissive trust.
+Attacker can:
+	• Call sts:AssumeRole
+	• Gain permissions of that role
+This is very common.
+
+🔹 Path 3: Modify Existing Compute
+If attacker can:
+	• lambda:UpdateFunctionCode
+	• ecs:UpdateService
+	• ec2:ModifyInstanceAttribute
+They inject malicious code into existing compute that already has strong role attached.
+They don’t need new privileges — they hijack existing ones.
+
+🧠 Sticky Recall Trick
+Remember:
+Pass
+Assume
+Modify
+That’s escalation model.
+
+
+🔐 Part 2 — How To Prevent It
+Think in 3 layers.
+Policy
+Trust
+Boundaries
+
+🔹 1. Policy Design
+	• No wildcards (*)
+	• Resource-level restrictions
+	• Restrict iam:PassRole to specific ARNs
+	• Avoid iam:* permissions
+	“I use explicit deny for sensitive IAM actions.”
+
+🔹 2. Trust Policy Hardening
+Trust policy defines WHO can assume role.
+Never allow:
+	• Principal: *
+	• Entire account unless necessary
+Always restrict to:
+	• Specific service
+	• Specific role
+	• Specific account
+
+🔹 3. Permission Boundaries 
+Use permission boundaries for developers.
+Even if they create new roles, they cannot exceed defined maximum permissions.
+
+🔍 Part 3 — How To Detect IAM Abuse
+High-risk APIs to monitor:
+	• iam:CreatePolicyVersion
+	• iam:AttachRolePolicy
+	• iam:PassRole
+	• sts:AssumeRole
+	• lambda:UpdateFunctionCode
+	• ec2:RunInstances
+Enable:
+	• CloudTrail (all regions)
+	• GuardDuty
+	• Alert on privilege escalation patterns
+	“We create detections for suspicious role chaining or unusual AssumeRole patterns.”
+
+🚨 Part 4 — Real Incident Scenario
+“You discover unusual IAM activity. What do you do?”
+Answer in order:
+	1. Contain – disable credentials / revoke sessions
+	2. Identify scope – CloudTrail analysis
+	3. Check lateral movement
+	4. Rotate compromised roles
+	5. Fix root misconfiguration
+
+🎯 “How do you secure IAM in cloud?”
+	“I approach IAM security in four dimensions: preventing privilege escalation, hardening trust policies, monitoring high-risk API calls, and enforcing governance guardrails like permission boundaries and SCPs.”
+
+
+🧠 Quick Recall Summary
+Identity = perimeter
+Escalation = Pass / Assume / Modify
+Prevention = Policy / Trust / Boundaries
+Detection = Monitor high-risk APIs
+Response = Contain → Investigate → Fix
